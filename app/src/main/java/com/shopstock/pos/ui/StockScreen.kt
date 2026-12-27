@@ -77,7 +77,7 @@ fun StockScreen(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                placeholder = { Text("Search product…") },
+                placeholder = { Text("Search name or code…") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -137,7 +137,7 @@ fun StockScreen(
                                 )
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(s.item.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text("${s.item.name} (${s.item.sku})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
                                     "Sells at ${formatBirr(s.item.normalSellPriceBirr)}  ·  1 carton = ${s.item.piecesPerCarton} pcs",
                                     style = MaterialTheme.typography.bodySmall,
@@ -462,6 +462,7 @@ private fun ProductDialog(
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
+    var sku by remember { mutableStateOf(existing?.sku ?: nextSku) }
     var name by remember { mutableStateOf(existing?.name ?: "") }
     var sellPrice by remember { mutableStateOf(existing?.let { numberText(it.normalSellPriceBirr) } ?: "") }
     var ppc by remember { mutableStateOf((existing?.piecesPerCarton ?: 12).toString()) }
@@ -564,6 +565,10 @@ private fun ProductDialog(
                     }
                 }
                 OutlinedTextField(
+                    value = sku, onValueChange = { sku = it },
+                    label = { Text("Item code / SKU") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
                     value = name, onValueChange = { name = it },
                     label = { Text("Product name") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
@@ -629,7 +634,7 @@ private fun ProductDialog(
                     if (existing == null) {
                         onSave(
                             ItemEntity(
-                                sku = nextSku,
+                                sku = sku.trim().ifBlank { nextSku },
                                 name = name.trim(),
                                 piecesPerCarton = perCarton,
                                 normalSellPriceBirr = price,
@@ -642,6 +647,7 @@ private fun ProductDialog(
                     } else {
                         onSave(
                             existing.copy(
+                                sku = sku.trim().ifBlank { existing.sku },
                                 name = name.trim(),
                                 piecesPerCarton = perCarton,
                                 normalSellPriceBirr = price,
