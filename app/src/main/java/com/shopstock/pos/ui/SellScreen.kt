@@ -81,7 +81,7 @@ fun SellScreen(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             modifier = Modifier.weight(1f),
-            placeholder = { Text("Search product…") },
+            placeholder = { Text("Search name or code…") },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
@@ -244,6 +244,14 @@ private fun ProductTile(
                     contentScale = ContentScale.Crop
                 )
                 Spacer(Modifier.height(2.dp))
+            }
+            if (stockItem.item.sku.isNotBlank()) {
+                Text(
+                    text = stockItem.item.sku,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Bold
+                )
             }
             Text(
                 text = stockItem.item.name,
